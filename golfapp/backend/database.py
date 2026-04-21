@@ -7,7 +7,8 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-DB_PATH = Path(__file__).parent.parent / "golfapp.db"
+import os
+DB_PATH = Path(os.environ.get("DB_PATH", str(Path(__file__).parent.parent / "golfapp.db")))
 
 DDL = """
 PRAGMA journal_mode = WAL;
