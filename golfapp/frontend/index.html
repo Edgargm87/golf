@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GolfApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-circle">⛳</div>
+        <div class="logo-text-wrap">
+          <div class="logo-name">GOLFAPP</div>
+          <div class="logo-sub">Recreativo · Local Storage</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="hole-progress" id="hole-progress" style="display:none">
+          <div class="hole-progress-label">Hole Progress</div>
+          <div class="hole-dots" id="hole-dots"></div>
+        </div>
+        <button class="master-btn" id="master-btn" onclick="App.toggleMaster()">
+          <span class="master-dot"></span>
+          <span id="master-label">MASTER MODE</span>
+          <span style="opacity:.6;font-size:.62rem">LOCK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Identity bar ─────────────────────────────────────────── -->
+  <div class="identity-bar" id="identity-bar" onclick="App.promptIdentity()" style="cursor:pointer">
+    <div class="identity-bar-left">
+      <div class="identity-avatar" id="identity-avatar">?</div>
+      <div>
+        <div class="identity-name" id="identity-name">Toca para identificarte</div>
+        <div class="identity-sub">Tu scorecard personal</div>
+      </div>
+    </div>
+    <button class="identity-change" onclick="event.stopPropagation();App.promptIdentity()">cambiar</button>
+  </div>
+
+  <!-- ── Round banner ───────────────────────────────────────────── -->
+  <div class="round-banner" id="round-banner" style="display:none">
+    <span id="round-banner-text"></span>
+    <button class="btn btn-sm btn-outline" style="color:white;border-color:rgba(255,255,255,.4)"
+            onclick="App.clearRound()">Cambiar</button>
+  </div>
+
+  <!-- ── Main content ───────────────────────────────────────────── -->
+  <main class="app-main" id="app">
+    <div class="loading-spinner"><div class="spinner"></div><p>Cargando…</p></div>
+  </main>
+
+  <!-- ── Score entry modal (shared) ────────────────────────────── -->
+  <div class="modal-overlay" id="score-modal" style="display:none" onclick="closeScoreModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-title">Score</div>
+      <div class="modal-subtitle" id="modal-subtitle"></div>
+      <div class="score-entry-row">
+        <button class="score-big-btn" onclick="modalDec()">−</button>
+        <div class="score-big-num" id="modal-score">4</div>
+        <button class="score-big-btn" onclick="modalInc()">+</button>
+      </div>
+      <div class="score-vs-par" id="modal-vs-par"></div>
+      <button class="btn btn-dark btn-block" onclick="modalSave()">Guardar</button>
+    </div>
+  </div>
+
+  <!-- ── PIN verification modal ───────────────────────────────── -->
+  <div class="modal-overlay" id="pin-modal" style="display:none" onclick="App._pinOverlayClick(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div class="modal-title">PIN de Administrador</div>
+      <div class="modal-subtitle">Ingresa el PIN para editar</div>
+      <div class="pin-display">
+        <div class="pin-digit" id="pin-d1"></div>
+        <div class="pin-digit" id="pin-d2"></div>
+        <div class="pin-digit" id="pin-d3"></div>
+        <div class="pin-digit" id="pin-d4"></div>
+      </div>
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="App._pinKey('1')">1</button>
+        <button class="pin-key" onclick="App._pinKey('2')">2</button>
+        <button class="pin-key" onclick="App._pinKey('3')">3</button>
+        <button class="pin-key" onclick="App._pinKey('4')">4</button>
+        <button class="pin-key" onclick="App._pinKey('5')">5</button>
+        <button class="pin-key" onclick="App._pinKey('6')">6</button>
+        <button class="pin-key" onclick="App._pinKey('7')">7</button>
+        <button class="pin-key" onclick="App._pinKey('8')">8</button>
+        <button class="pin-key" onclick="App._pinKey('9')">9</button>
+        <button class="pin-key" style="visibility:hidden" aria-hidden="true"></button>
+        <button class="pin-key" onclick="App._pinKey('0')">0</button>
+        <button class="pin-key delete" onclick="App._pinDel()">⌫</button>
+      </div>
+      <button class="btn btn-outline btn-block" style="margin-top:.75rem" onclick="App._pinCancel()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ── Toast container ────────────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ── Bottom Navigation ──────────────────────────────────────── -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="setup" onclick="App.navigate('setup')">
+      <span class="nav-icon">⚙️</span>
+      <span>CONFIGURAR</span>
+    </button>
+    <button class="nav-item" data-view="scorecard" onclick="App.navigate('scorecard')">
+      <span class="nav-icon">📊</span>
+      <span>SCORECARD</span>
+    </button>
+    <button class="nav-item" data-view="leaderboard" onclick="App.navigate('leaderboard')">
+      <span class="nav-icon">🏆</span>
+      <span>MARCADOR</span>
+    </button>
+    <button class="nav-item" data-view="history" onclick="App.navigate('history')">
+      <span class="nav-icon">🕐</span>
+      <span>HISTORIAL</span>
+    </button>
+  </nav>
+
+  <!-- ── Scripts ────────────────────────────────────────────────── -->
+  <script type="module" src="/static/js/utils.js"></script>
+  <script type="module" src="/static/js/api.js"></script>
+  <script type="module" src="/static/js/setup.js"></script>
+  <script type="module" src="/static/js/scorecard.js"></script>
+  <script type="module" src="/static/js/leaderboard.js"></script>
+  <script type="module" src="/static/js/history.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
